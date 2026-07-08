@@ -1,0 +1,38 @@
+export const artists = [
+  {
+    id: 1,
+    name: "Ananya Sharma",
+    category: "Playback Singer",
+    city: "Mumbai",
+    price: 15000,
+    rating: 4.9,
+    image: "/images/artists/artist1.jpg",
+  },
+  {
+    id: 2,
+    name: "Rohit Verma",
+    category: "Guitarist",
+    city: "Delhi",
+    price: 10000,
+    rating: 4.8,
+    image: "/images/artists/artist2.jpg",
+  },
+  {
+    id: 3,
+    name: "Priya Natraj",
+    category: "Classical Dancer",
+    city: "Bengaluru",
+    price: 12000,
+    rating: 4.9,
+    image: "/images/artists/artist3.jpg",
+  },
+  {
+    id: 4,
+    name: "Karan Malhotra",
+    category: "Photographer",
+    city: "Pune",
+    price: 18000,
+    rating: 4.8,
+    image: "/images/artists/artist4.jpg",
+  },
+];
