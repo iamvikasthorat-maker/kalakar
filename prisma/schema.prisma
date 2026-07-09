@@ -13,14 +13,136 @@ enum UserRole {
   ADMIN
 }
 
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
 model User {
-  id        String   @id @default(cuid())
-  clerkId   String   @unique
-  email     String   @unique
-  name      String?
-  imageUrl  String?
-  role      UserRole @default(CUSTOMER)
+  id       String  @id @default(cuid())
+  clerkId  String  @unique
+  email    String  @unique
+  name     String?
+  imageUrl String?
+  phone    String?
+
+  role UserRole @default(CUSTOMER)
+
+  artist Artist?
+
+  bookings Booking[] @relation("CustomerBookings")
+
+  reviews Review[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id   String  @id @default(cuid())
+  name String  @unique
+  slug String  @unique
+  icon String?
+
+  artists Artist[]
+
+  createdAt DateTime @default(now())
+}
+
+model Artist {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  city  String
+  state String
+
+  bio String?
+
+  experience Int @default(0)
+
+  price Int
+
+  verified Boolean @default(false)
+
+  rating Float @default(0)
+
+  totalReviews Int @default(0)
+
+  featured Boolean @default(false)
+
+  galleries Gallery[]
+
+  bookings Booking[]
+
+  reviews Review[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model Gallery {
+  id String @id @default(cuid())
+
+  artistId String
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  imageUrl String
+
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id String @id @default(cuid())
+
+  artistId String
+
+  customerId String
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  customer User @relation("CustomerBookings", fields: [customerId], references: [id], onDelete: Cascade)
+
+  eventType String
+
+  eventDate DateTime
+
+  city String
+
+  address String
+
+  amount Int
+
+  status BookingStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id String @id @default(cuid())
+
+  rating Int
+
+  comment String?
+
+  artistId String
+
+  customerId String
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  customer User @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, ChevronDown } from "lucide-react";
+import Link from "next/link";
 import {
   UserButton,
   SignInButton,
@@ -52,7 +53,13 @@ export default function Navbar() {
         {/* Right Side */}
         <div className="flex items-center gap-4">
           <button className="hidden text-gray-700 hover:text-purple-700 md:block">
-            Become an Artist
+            Become an Artist 
+            <Link
+               href="/artists"
+                className="hidden text-gray-700 hover:text-purple-700 md:block"
+>
+                  Artists
+            </Link>
           </button>
 
           {!isLoaded ? null : isSignedIn ? (

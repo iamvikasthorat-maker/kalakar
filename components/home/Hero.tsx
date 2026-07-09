@@ -1,5 +1,8 @@
 import Image from "next/image";
-
+import SearchBar from "@/components/layout/SearchBar";
+/*import Button from "../ui/Button";*/
+/*import Button from "../ui/Button";*/
+import Stats from "@/components/layout/Stats";
 export default function Hero() {
   return (
     <section className="bg-gradient-to-r from-purple-900 via-purple-700 to-purple-600 text-white">
@@ -20,9 +23,9 @@ export default function Hero() {
             find the perfect artist for every celebration.
           </p>
 
-          <button className="mt-8 rounded-xl bg-white px-8 py-4 font-semibold text-purple-700">
-            Search Artists
-          </button>
+          <SearchBar />
+          
+          <Stats />
 
           <div className="mt-16 flex gap-12">
 

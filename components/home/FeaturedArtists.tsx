@@ -1,42 +1,11 @@
 import Image from "next/image";
-import { Star, MapPin } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Star, BadgeCheck } from "lucide-react";
+import { getFeaturedArtists } from "@/lib/services/artist.service";
 
-const artists = [
-  {
-    name: "Ananya Sharma",
-    category: "Playback Singer",
-    city: "Mumbai",
-    price: "₹15,000",
-    image: "/public/images/artists/artist1.jpg",
-    rating: 4.9,
-  },
-  {
-    name: "Priya Natraj",
-    category: "Classical Dancer",
-    city: "Bengaluru",
-    price: "₹12,000",
-    image: "/public/images/artists/artist2.jpg",
-    rating: 4.8,
-  },
-  {
-    name: "Rohit Verma",
-    category: "Guitarist",
-    city: "Delhi",
-    price: "₹10,000",
-    image: "/public/images/artists/artist3.jpg",
-    rating: 4.7,
-  },
-  {
-    name: "Karan Malhotra",
-    category: "Photographer",
-    city: "Pune",
-    price: "₹18,000",
-    image: "/public/images/artists/artist4.jpg",
-    rating: 5.0,
-  },
-];
+export default async function FeaturedArtists() {
+  const artists = await getFeaturedArtists();
 
-export default function FeaturedArtists() {
   return (
     <section className="bg-gray-50 py-20">
       <div className="mx-auto max-w-7xl px-6">
@@ -47,22 +16,33 @@ export default function FeaturedArtists() {
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           {artists.map((artist) => (
             <div
-              key={artist.name}
+              key={artist.id}
               className="overflow-hidden rounded-2xl bg-white shadow-lg transition hover:-translate-y-2 hover:shadow-2xl"
             >
               <Image
-                src={artist.image}
-                alt={artist.name}
+                src={artist.user.imageUrl || "/images/artists/artist1.jpg"}
+                alt={artist.user.name || "Artist"}
                 width={400}
                 height={300}
                 className="h-64 w-full object-cover"
               />
 
               <div className="p-5">
-                <h3 className="text-xl font-bold">{artist.name}</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-bold">
+                    {artist.user.name}
+                  </h3>
+
+                  {artist.verified && (
+                    <BadgeCheck
+                      className="text-blue-600"
+                      size={20}
+                    />
+                  )}
+                </div>
 
                 <p className="text-purple-600">
-                  {artist.category}
+                  {artist.category.name}
                 </p>
 
                 <div className="mt-2 flex items-center gap-2 text-gray-500">
@@ -70,9 +50,13 @@ export default function FeaturedArtists() {
                   {artist.city}
                 </div>
 
+                <div className="mt-2 text-sm text-gray-500">
+                  {artist.experience} Years Experience
+                </div>
+
                 <div className="mt-4 flex items-center justify-between">
                   <span className="font-bold text-purple-700">
-                    {artist.price}
+                    ₹{artist.price.toLocaleString()}
                   </span>
 
                   <div className="flex items-center gap-1">
@@ -84,18 +68,24 @@ export default function FeaturedArtists() {
                   </div>
                 </div>
 
-                <button className="mt-5 w-full rounded-xl bg-purple-700 py-3 text-white transition hover:bg-purple-800">
+                <Link
+                  href={`/artists/${artist.id}`}
+                  className="mt-5 block rounded-xl bg-purple-700 py-3 text-center text-white transition hover:bg-purple-800"
+                >
                   Book Now
-                </button>
+                </Link>
               </div>
             </div>
           ))}
         </div>
 
         <div className="mt-12 text-center">
-          <button className="rounded-xl bg-purple-700 px-8 py-4 text-white transition hover:bg-purple-800">
+          <Link
+            href="/artists"
+            className="rounded-xl bg-purple-700 px-8 py-4 text-white transition hover:bg-purple-800"
+          >
             View All Artists
-          </button>
+          </Link>
         </div>
       </div>
     </section>
