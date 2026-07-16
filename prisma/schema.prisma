@@ -17,8 +17,25 @@ enum BookingStatus {
   PENDING
   ACCEPTED
   REJECTED
+  AWAITING_PAYMENT
+  CONFIRMED
   COMPLETED
   CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum NotificationType {
+  BOOKING_CREATED
+  BOOKING_ACCEPTED
+  BOOKING_REJECTED
+  BOOKING_COMPLETED
+  GENERAL
 }
 
 model User {
@@ -36,6 +53,8 @@ model User {
   bookings Booking[] @relation("CustomerBookings")
 
   reviews Review[]
+
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -66,6 +85,18 @@ model Artist {
 
   bio String?
 
+  stageName String?
+
+  languages String?
+
+  profileImage String?
+  coverImage   String?
+
+  instagram String?
+  youtube   String?
+  facebook  String?
+  website   String?
+
   experience Int @default(0)
 
   price Int
@@ -85,7 +116,6 @@ model Artist {
   reviews Review[]
 
   createdAt DateTime @default(now())
-
   updatedAt DateTime @updatedAt
 }
 
@@ -104,29 +134,66 @@ model Gallery {
 model Booking {
   id String @id @default(cuid())
 
-  artistId String
-
+  // Relations
+  artistId   String
   customerId String
 
-  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  artist   Artist @relation(fields: [artistId], references: [id])
+  customer User   @relation("CustomerBookings", fields: [customerId], references: [id])
 
-  customer User @relation("CustomerBookings", fields: [customerId], references: [id], onDelete: Cascade)
-
+  // Event Details
+  eventName String
   eventType String
-
   eventDate DateTime
+  eventTime String
 
-  city String
-
+  city    String
   address String
 
-  amount Int
+  guestCount Int?
 
+  amount Float
+
+  specialRequirements String?
+
+  // Booking Status
   status BookingStatus @default(PENDING)
+
+  // Payment
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentAmount     Float?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+  paidAt            DateTime?
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  notifications Notification[]
+}
+
+model Notification {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  type NotificationType
+
+  title String
+
+  message String
+
+  isRead Boolean @default(false)
 
   createdAt DateTime @default(now())
 
-  updatedAt DateTime @updatedAt
+  @@index([userId])
+  @@index([bookingId])
+  @@index([isRead])
 }
 
 model Review {

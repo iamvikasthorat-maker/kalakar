@@ -48,12 +48,13 @@ export default async function ArtistsPage({
   });
 
   const artists = await prisma.artist.findMany({
-    where: {
+    /*where: {
       verified: true,
 
       ...(search && {
-        user: {
-          name: {
+      iclude: {
+        user: { true
+          name: { true
             contains: search,
             mode: "insensitive",
           },
@@ -75,7 +76,7 @@ export default async function ArtistsPage({
           lte: price,
         },
       }),
-    },
+    },*/
 
     include: {
       user: true,
