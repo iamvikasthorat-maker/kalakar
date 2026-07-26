@@ -2,20 +2,26 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 8rem;
 }
 
 body {
-  background: #f8f9fc;
-  color: #111827;
-  font-family: Inter, sans-serif;
+  background: #f8f7fc;
+  color: #17132b;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
-*{
-  box-sizing:border-box;
+* {
+  box-sizing: border-box;
 }
 
-.container{
-  max-width:1280px;
-  margin:auto;
-  padding:0 24px;
+::selection {
+  background: #7c3aed;
+  color: white;
+}
+
+.container {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 24px;
 }

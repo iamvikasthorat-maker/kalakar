@@ -1,11 +1,13 @@
 "use client";
 
-import { LucideIcon, TrendingUp, TrendingDown } from "lucide-react";
+import { TrendingDown, TrendingUp } from "lucide-react";
+import { ReactNode } from "react";
 
 interface StatCardProps {
   title: string;
   value: string | number;
-  icon: LucideIcon;
+
+  icon: ReactNode;
 
   color?:
     | "indigo"
@@ -23,34 +25,28 @@ interface StatCardProps {
 const colors = {
   indigo: {
     bg: "bg-indigo-100",
-    text: "text-indigo-600",
   },
   green: {
     bg: "bg-emerald-100",
-    text: "text-emerald-600",
   },
   amber: {
     bg: "bg-amber-100",
-    text: "text-amber-600",
   },
   red: {
     bg: "bg-red-100",
-    text: "text-red-600",
   },
   blue: {
     bg: "bg-blue-100",
-    text: "text-blue-600",
   },
   purple: {
     bg: "bg-purple-100",
-    text: "text-purple-600",
   },
 };
 
 export default function StatCard({
   title,
   value,
-  icon: Icon,
+  icon,
   color = "indigo",
   change,
   subtitle,
@@ -60,7 +56,9 @@ export default function StatCard({
   return (
     <div className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="flex items-start justify-between">
+
         <div>
+
           <p className="text-sm font-medium text-slate-500">
             {title}
           </p>
@@ -92,13 +90,15 @@ export default function StatCard({
               {Math.abs(change)}%
             </div>
           )}
+
         </div>
 
         <div
           className={`flex h-16 w-16 items-center justify-center rounded-2xl ${theme.bg}`}
         >
-          <Icon className={`h-8 w-8 ${theme.text}`} />
+          {icon}
         </div>
+
       </div>
     </div>
   );

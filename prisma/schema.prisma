@@ -7,6 +7,173 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id            String         @id @default(cuid())
+  clerkId       String         @unique
+  email         String         @unique
+  name          String?
+  imageUrl      String?
+  role          UserRole       @default(CUSTOMER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  phone         String?
+  artist        Artist?
+  bookings      Booking[]      @relation("CustomerBookings")
+  notifications Notification[]
+  reviews       Review[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  icon      String?
+  createdAt DateTime @default(now())
+  artists   Artist[]
+}
+
+model Artist {
+  id             String         @id @default(cuid())
+  userId         String         @unique
+  categoryId     String
+  city           String
+  state          String
+  bio            String?
+  experience     Int            @default(0)
+  price          Int
+  verified       Boolean        @default(false)
+  rating         Float          @default(0)
+  totalReviews   Int            @default(0)
+  featured       Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  coverImage     String?
+  facebook       String?
+  instagram      String?
+  languages      String?
+  profileImage   String?
+  stageName      String?
+  website        String?
+  youtube        String?
+  category       Category       @relation(fields: [categoryId], references: [id])
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  availabilities Availability[]
+  bookings       Booking[]
+  galleries      Gallery[]
+  reviews        Review[]
+}
+
+model Gallery {
+  id           String    @id @default(cuid())
+  artistId     String
+  createdAt    DateTime  @default(now())
+  caption      String?
+  displayOrder Int       @default(0)
+  isCover      Boolean   @default(false)
+  mediaType    MediaType @default(IMAGE)
+  mediaUrl     String
+  updatedAt    DateTime  @updatedAt
+  duration     Float?
+  fileSize     Int?
+  folder       String?
+  format       String?
+  height       Int?
+  publicId     String    @unique
+  thumbnailUrl String?
+  width        Int?
+  uploadedBy   String?
+  artist       Artist    @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@index([artistId])
+  @@index([mediaType])
+  @@index([displayOrder])
+  @@index([isCover])
+}
+
+model Availability {
+  id        String   @id @default(cuid())
+  artistId  String
+  date      DateTime
+  available Boolean  @default(true)
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  artist    Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@unique([artistId, date])
+  @@index([artistId])
+  @@index([date])
+}
+
+model Booking {
+  id                  String         @id @default(cuid())
+  artistId            String
+  customerId          String
+  eventType           String
+  eventDate           DateTime
+  city                String
+  address             String
+  amount              Float
+  status              BookingStatus  @default(PENDING)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  eventName           String
+  eventTime           String
+  specialRequirements String?
+  guestCount          Int?
+  paidAt              DateTime?
+  paymentAmount       Float?
+  paymentStatus       PaymentStatus  @default(PENDING)
+  razorpayOrderId     String?
+  razorpayPaymentId   String?
+  razorpaySignature   String?
+  artist              Artist         @relation(fields: [artistId], references: [id])
+  customer            User           @relation("CustomerBookings", fields: [customerId], references: [id])
+  notifications       Notification[]
+  review              Review?
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  bookingId String?
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  booking   Booking?         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([bookingId])
+  @@index([isRead])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+
+  bookingId  String   @unique
+
+  artistId   String
+  customerId String
+
+  rating     Int
+  comment    String?
+
+  createdAt  DateTime @default(now())
+
+  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  customer User @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([artistId])
+
+  @@index([customerId])
+}
+
 enum UserRole {
   CUSTOMER
   ARTIST
@@ -17,10 +184,10 @@ enum BookingStatus {
   PENDING
   ACCEPTED
   REJECTED
-  AWAITING_PAYMENT
-  CONFIRMED
   COMPLETED
   CANCELLED
+  AWAITING_PAYMENT
+  CONFIRMED
 }
 
 enum PaymentStatus {
@@ -30,186 +197,15 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
 enum NotificationType {
   BOOKING_CREATED
   BOOKING_ACCEPTED
   BOOKING_REJECTED
   BOOKING_COMPLETED
   GENERAL
-}
-
-model User {
-  id       String  @id @default(cuid())
-  clerkId  String  @unique
-  email    String  @unique
-  name     String?
-  imageUrl String?
-  phone    String?
-
-  role UserRole @default(CUSTOMER)
-
-  artist Artist?
-
-  bookings Booking[] @relation("CustomerBookings")
-
-  reviews Review[]
-
-  notifications Notification[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Category {
-  id   String  @id @default(cuid())
-  name String  @unique
-  slug String  @unique
-  icon String?
-
-  artists Artist[]
-
-  createdAt DateTime @default(now())
-}
-
-model Artist {
-  id String @id @default(cuid())
-
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  categoryId String
-  category   Category @relation(fields: [categoryId], references: [id])
-
-  city  String
-  state String
-
-  bio String?
-
-  stageName String?
-
-  languages String?
-
-  profileImage String?
-  coverImage   String?
-
-  instagram String?
-  youtube   String?
-  facebook  String?
-  website   String?
-
-  experience Int @default(0)
-
-  price Int
-
-  verified Boolean @default(false)
-
-  rating Float @default(0)
-
-  totalReviews Int @default(0)
-
-  featured Boolean @default(false)
-
-  galleries Gallery[]
-
-  bookings Booking[]
-
-  reviews Review[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Gallery {
-  id String @id @default(cuid())
-
-  artistId String
-
-  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
-
-  imageUrl String
-
-  createdAt DateTime @default(now())
-}
-
-model Booking {
-  id String @id @default(cuid())
-
-  // Relations
-  artistId   String
-  customerId String
-
-  artist   Artist @relation(fields: [artistId], references: [id])
-  customer User   @relation("CustomerBookings", fields: [customerId], references: [id])
-
-  // Event Details
-  eventName String
-  eventType String
-  eventDate DateTime
-  eventTime String
-
-  city    String
-  address String
-
-  guestCount Int?
-
-  amount Float
-
-  specialRequirements String?
-
-  // Booking Status
-  status BookingStatus @default(PENDING)
-
-  // Payment
-  paymentStatus     PaymentStatus @default(PENDING)
-  paymentAmount     Float?
-  razorpayOrderId   String?
-  razorpayPaymentId String?
-  razorpaySignature String?
-  paidAt            DateTime?
-
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  notifications Notification[]
-}
-
-model Notification {
-  id String @id @default(cuid())
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  bookingId String?
-  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-
-  type NotificationType
-
-  title String
-
-  message String
-
-  isRead Boolean @default(false)
-
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-  @@index([bookingId])
-  @@index([isRead])
-}
-
-model Review {
-  id String @id @default(cuid())
-
-  rating Int
-
-  comment String?
-
-  artistId String
-
-  customerId String
-
-  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
-
-  customer User @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
 }

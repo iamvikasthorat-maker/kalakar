@@ -1,42 +1,25 @@
-import { Users, Calendar, Star } from "lucide-react";
+import { CalendarCheck, ShieldCheck, Star } from "lucide-react";
+
+const stats = [
+  { value: "1000+", label: "Verified Artists", Icon: ShieldCheck },
+  { value: "5000+", label: "Events Completed", Icon: CalendarCheck },
+  { value: "4.8", label: "Customer Rating", Icon: Star },
+];
 
 export default function Stats() {
   return (
-    <div className="flex gap-10 mt-10 flex-wrap">
-
-      <div>
-        <div className="flex items-center gap-2 text-white text-3xl font-bold">
-          <Users size={28} />
-          1000+
+    <div className="mt-8 grid max-w-xl grid-cols-3 gap-3 sm:gap-5">
+      {stats.map(({ value, label, Icon }) => (
+        <div key={label} className="flex items-center gap-2">
+          <span className="hidden rounded-full bg-white/10 p-2 text-amber-300 sm:block">
+            <Icon size={16} />
+          </span>
+          <div>
+            <p className="text-base font-extrabold text-amber-300 sm:text-lg">{value}</p>
+            <p className="text-[10px] leading-3 text-white/70 sm:text-xs">{label}</p>
+          </div>
         </div>
-
-        <p className="text-white/80">
-          Verified Artists
-        </p>
-      </div>
-
-      <div>
-        <div className="flex items-center gap-2 text-white text-3xl font-bold">
-          <Calendar size={28} />
-          5000+
-        </div>
-
-        <p className="text-white/80">
-          Events Completed
-        </p>
-      </div>
-
-      <div>
-        <div className="flex items-center gap-2 text-white text-3xl font-bold">
-          <Star size={28} />
-          4.9
-        </div>
-
-        <p className="text-white/80">
-          Customer Rating
-        </p>
-      </div>
-
+      ))}
     </div>
   );
 }

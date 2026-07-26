@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,7 +17,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Kalakar",
-  description: "Discover and book talented artists for your events.",
+  description:
+    "Discover and book talented artists for your events.",
 };
 
 export default function RootLayout({
@@ -31,6 +34,13 @@ export default function RootLayout({
       >
         <body className="min-h-full flex flex-col">
           {children}
+
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            duration={3000}
+          />
         </body>
       </html>
     </ClerkProvider>

@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { LucideIcon, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { ReactNode } from "react";
 
 interface QuickActionCardProps {
   title: string;
   description: string;
   href: string;
-  icon: LucideIcon;
+  icon: ReactNode;
+
   color?:
     | "indigo"
     | "emerald"
@@ -54,7 +56,7 @@ export default function QuickActionCard({
   title,
   description,
   href,
-  icon: Icon,
+  icon,
   color = "indigo",
 }: QuickActionCardProps) {
   const theme = colorMap[color];
@@ -62,25 +64,27 @@ export default function QuickActionCard({
   return (
     <Link
       href={href}
-      className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      className="group block rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
     >
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-4">
         <div
-          className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-300 ${theme.bg} ${theme.text} ${theme.hover}`}
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 ${theme.bg} ${theme.text} ${theme.hover}`}
         >
-          <Icon className="h-7 w-7" />
+          {icon}
         </div>
 
-        <ArrowRight className="h-5 w-5 text-slate-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-slate-700" />
+        <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-slate-700" />
       </div>
 
-      <h3 className="mt-6 text-lg font-bold text-slate-900">
-        {title}
-      </h3>
+      <div className="mt-6">
+        <h3 className="text-lg font-bold text-slate-900">
+          {title}
+        </h3>
 
-      <p className="mt-2 text-sm leading-6 text-slate-500">
-        {description}
-      </p>
+        <p className="mt-2 text-sm leading-6 text-slate-500">
+          {description}
+        </p>
+      </div>
     </Link>
   );
 }

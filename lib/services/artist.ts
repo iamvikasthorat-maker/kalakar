@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ArtistProfile } from "@/types/artist";
+import { syncCurrentUser } from "@/lib/services/user";
 
 export async function getCategories() {
   return prisma.category.findMany({
@@ -38,4 +39,121 @@ export async function saveArtistProfile(
       ...data,
     },
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         PUBLIC ARTIST PROFILE                              */
+/* -------------------------------------------------------------------------- */
+
+export async function getArtistPublicProfile(artistId: string) {
+  return prisma.artist.findUnique({
+    where: {
+      id: artistId,
+    },
+
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          imageUrl: true,
+        },
+      },
+
+      category: true,
+
+      galleries: {
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
+
+      reviews: {
+        include: {
+          customer: {
+            select: {
+              name: true,
+              imageUrl: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
+    },
+  });
+}
+
+export async function getSimilarArtists(
+  artistId: string,
+  categoryId: string,
+  city: string
+) {
+  return prisma.artist.findMany({
+    where: {
+      NOT: {
+        id: artistId,
+      },
+
+      OR: [
+        {
+          categoryId,
+        },
+        {
+          city,
+        },
+        {
+          featured: true,
+        },
+      ],
+    },
+
+    include: {
+      category: true,
+      user: true,
+    },
+
+    take: 4,
+  });
+}
+/* -------------------------------------------------------------------------- */
+/*                    CURRENT AUTHENTICATED ARTIST                            */
+/* -------------------------------------------------------------------------- */
+
+export async function getCurrentArtist() {
+  const user = await syncCurrentUser();
+
+  if (!user) {
+    return null;
+  }
+
+  const artist = await prisma.artist.findUnique({
+    where: {
+      userId: user.id,
+    },
+    include: {
+      user: true,
+      category: true,
+    },
+  });
+
+  if (!artist) {
+    return null;
+  }
+
+  return {
+    user,
+    artist,
+  };
+}
+
+export async function requireArtist() {
+  const result = await getCurrentArtist();
+
+  if (!result) {
+    throw new Error("Artist not found");
+  }
+
+  return result;
 }

@@ -1,74 +1,55 @@
 import Link from "next/link";
-import { XCircle } from "lucide-react";
+import { XCircle, ArrowLeft } from "lucide-react";
 
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import RetryPaymentButton from "@/components/payment/RetryPaymentButton";
 
-export default function PaymentFailedPage() {
+interface PageProps {
+  searchParams: Promise<{
+    bookingId?: string;
+  }>;
+}
+
+export default async function PaymentFailedPage({
+  searchParams,
+}: PageProps) {
+  const { bookingId } = await searchParams;
+
   return (
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center px-6 py-16">
-
-        <div className="w-full max-w-2xl rounded-3xl bg-white shadow-2xl border p-10">
-
-          <div className="flex justify-center">
-
-            <div className="rounded-full bg-red-100 p-6">
-
-              <XCircle
-                className="text-red-600"
-                size={80}
-              />
-
-            </div>
-
+      <main className="min-h-[calc(100vh-5rem)] bg-slate-50 flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-xl rounded-3xl bg-white shadow-xl border border-slate-200 p-10 text-center">
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-red-100">
+            <XCircle className="h-14 w-14 text-red-600" />
           </div>
 
-          <h1 className="mt-8 text-center text-4xl font-bold">
+          <h1 className="mt-6 text-3xl font-bold text-slate-900">
             Payment Failed
           </h1>
 
-          <p className="mt-4 text-center text-gray-500 text-lg">
-            Your payment could not be completed.
+          <p className="mt-4 text-slate-600 leading-7">
+            Your payment could not be completed. This can happen if the payment
+            was cancelled, authentication failed, or there was a temporary
+            network issue.
           </p>
 
-          <div className="mt-10 rounded-2xl bg-red-50 border border-red-200 p-6">
-
-            <h2 className="font-semibold text-lg">
-              Possible Reasons
-            </h2>
-
-            <ul className="mt-4 space-y-3 text-gray-600">
-              <li>• Payment was cancelled.</li>
-              <li>• Insufficient balance.</li>
-              <li>• Network interruption.</li>
-              <li>• Bank declined the transaction.</li>
-            </ul>
-
-          </div>
-
-          <div className="mt-10 flex flex-col gap-4 md:flex-row">
+          <div className="mt-8 flex flex-col items-center gap-4">
+            {bookingId && (
+              <RetryPaymentButton bookingId={bookingId} />
+            )}
 
             <Link
-              href="/dashboard"
-              className="flex-1 rounded-xl bg-indigo-600 px-6 py-4 text-center font-semibold text-white hover:bg-indigo-700 transition"
+              href="/customer/bookings"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-100"
             >
-              Back to Dashboard
+              <ArrowLeft className="h-5 w-5" />
+              Back to My Bookings
             </Link>
-
-            <Link
-              href="/artists"
-              className="flex-1 rounded-xl border px-6 py-4 text-center font-semibold hover:bg-slate-50 transition"
-            >
-              Browse Artists
-            </Link>
-
           </div>
-
         </div>
-
       </main>
 
       <Footer />

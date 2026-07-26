@@ -35,24 +35,28 @@ export default function BookingTable({
   >("ALL");
 
   const filteredBookings = useMemo(() => {
-    return bookings.filter((booking) => {
+  return [...bookings]
+    .filter((booking) => {
+      const query = search.toLowerCase();
+
       const matchesSearch =
-        booking.eventName
-          .toLowerCase()
-          .includes(search.toLowerCase()) ||
-        booking.customer.name
-          ?.toLowerCase()
-          .includes(search.toLowerCase()) ||
-        booking.customer.email
-          .toLowerCase()
-          .includes(search.toLowerCase());
+        booking.eventName.toLowerCase().includes(query) ||
+        booking.eventType.toLowerCase().includes(query) ||
+        booking.city.toLowerCase().includes(query) ||
+        booking.customer.name?.toLowerCase().includes(query) ||
+        booking.customer.email.toLowerCase().includes(query);
 
       const matchesStatus =
         statusFilter === "ALL" ||
         booking.status === statusFilter;
 
       return matchesSearch && matchesStatus;
-    });
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.eventDate).getTime() -
+        new Date(a.eventDate).getTime()
+    );
   }, [bookings, search, statusFilter]);
 
   return (

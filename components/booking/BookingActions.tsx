@@ -53,49 +53,89 @@ export default function BookingActions({
     }
   }
 
-  if (status === BookingStatus.PENDING) {
-    return (
-      <div className="flex gap-2">
+  switch (status) {
+    case BookingStatus.PENDING:
+      return (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="success"
+            disabled={loading}
+            onClick={() => updateStatus(BookingStatus.ACCEPTED)}
+          >
+            Accept
+          </Button>
+
+          <Button
+            variant="danger"
+            disabled={loading}
+            onClick={() => updateStatus(BookingStatus.REJECTED)}
+          >
+            Reject
+          </Button>
+        </div>
+      );
+
+    case BookingStatus.ACCEPTED:
+      return (
+        <Button
+          variant="primary"
+          disabled={loading}
+          onClick={() =>
+            updateStatus(BookingStatus.AWAITING_PAYMENT)
+          }
+        >
+          Await Payment
+        </Button>
+      );
+
+    case BookingStatus.AWAITING_PAYMENT:
+      return (
         <Button
           variant="success"
           disabled={loading}
           onClick={() =>
-            updateStatus(BookingStatus.ACCEPTED)
+            updateStatus(BookingStatus.CONFIRMED)
           }
         >
-          Accept
+          Confirm Booking
         </Button>
+      );
 
+    case BookingStatus.CONFIRMED:
+      return (
         <Button
-          variant="danger"
+          variant="primary"
           disabled={loading}
           onClick={() =>
-            updateStatus(BookingStatus.REJECTED)
+            updateStatus(BookingStatus.COMPLETED)
           }
         >
-          Reject
+          Mark Completed
         </Button>
-      </div>
-    );
-  }
+      );
 
-  if (status === BookingStatus.ACCEPTED) {
-    return (
-      <Button
-        variant="primary"
-        disabled={loading}
-        onClick={() =>
-          updateStatus(BookingStatus.COMPLETED)
-        }
-      >
-        Mark Completed
-      </Button>
-    );
-  }
+    case BookingStatus.COMPLETED:
+      return (
+        <span className="font-medium text-emerald-600">
+          ✅ Event Completed
+        </span>
+      );
 
-  return (
-    <span className="text-sm text-gray-500">
-      No actions available
-    </span>
-  );
+    case BookingStatus.REJECTED:
+      return (
+        <span className="font-medium text-red-600">
+          ❌ Booking Rejected
+        </span>
+      );
+
+    case BookingStatus.CANCELLED:
+      return (
+        <span className="font-medium text-gray-500">
+          Booking Cancelled
+        </span>
+      );
+
+    default:
+      return null;
+  }
 }

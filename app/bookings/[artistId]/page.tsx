@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
-
+import BookingHeader from "@/components/booking/BookingHeader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BookingForm from "@/components/booking/BookingForm";
@@ -36,6 +36,7 @@ export default async function BookingPage({ params }: PageProps) {
 
       <main className="bg-gray-50 min-h-screen py-10">
         <div className="max-w-7xl mx-auto px-6">
+          <BookingHeader />
 
           <div className="grid lg:grid-cols-3 gap-8">
 
