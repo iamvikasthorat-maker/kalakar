@@ -23,9 +23,37 @@ export default function PayNowButton({
 
   const [loading, setLoading] = useState(false);
 
+  async function loadRazorpayScript() {
+  return new Promise<boolean>((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+    script.onload = () => resolve(true);
+
+    script.onerror = () => resolve(false);
+
+    document.body.appendChild(script);
+  });
+}
+
   async function handlePayment() {
     try {
       setLoading(true);
+
+      const loaded = await loadRazorpayScript();
+
+        if (!loaded) {
+          alert("Unable to load Razorpay Checkout.");
+
+          setLoading(false);
+
+          return;
+        }
 
       const orderResponse = await fetch(
         "/api/payment/create-order",

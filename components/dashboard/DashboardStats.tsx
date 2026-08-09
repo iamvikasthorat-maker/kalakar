@@ -1,12 +1,22 @@
 "use client";
 
-import { motion } from "framer-motion";
-import DashboardCard from "./DashboardCard";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  IndianRupee,
+  Star,
+  ClipboardList,
+} from "lucide-react";
+
+import StatCard from "./StatCard";
 
 interface DashboardStatsProps {
   totalBookings: number;
+  todayBookings: number;
+  pendingBookings: number;
   completedBookings: number;
-  totalEarnings: number;
+  monthlyRevenue: number;
   averageRating: number;
   totalReviews: number;
   profileCompletion: number;
@@ -14,79 +24,71 @@ interface DashboardStatsProps {
 
 export default function DashboardStats({
   totalBookings,
+  todayBookings,
+  pendingBookings,
   completedBookings,
-  totalEarnings,
+  monthlyRevenue,
   averageRating,
   totalReviews,
   profileCompletion,
 }: DashboardStatsProps) {
-  const cards = [
-    {
-      title: "Total Bookings",
-      value: totalBookings,
-      subtitle: "All Bookings",
-      color: "indigo",
-      icon: "📅",
-    },
-    {
-      title: "Completed Events",
-      value: completedBookings,
-      subtitle: "Successfully Finished",
-      color: "emerald",
-      icon: "✅",
-    },
-    {
-      title: "Total Earnings",
-      value: `₹${totalEarnings.toLocaleString()}`,
-      subtitle: "Lifetime Earnings",
-      color: "amber",
-      icon: "💰",
-    },
-    {
-      title: "Average Rating",
-      value: averageRating.toFixed(1),
-      subtitle: `${totalReviews} Reviews`,
-      color: "rose",
-      icon: "⭐",
-    },
-    {
-      title: "Profile Completion",
-      value: `${profileCompletion}%`,
-      subtitle: "Artist Profile",
-      color: "indigo",
-      icon: "👤",
-    },
-  ];
-
   return (
-    <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-5">
-      {cards.map((card, index) => (
-        <motion.div
-          key={card.title}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.4,
-            delay: index * 0.08,
-          }}
-          whileHover={{
-            y: -4,
-            scale: 1.02,
-          }}
-        >
-          <DashboardCard
-            title={card.title}
-            value={card.value}
-            subtitle={card.subtitle}
-            icon={
-              <span className="text-3xl" role="img" aria-hidden="true">
-                {card.icon}
-              </span>
-            }
-            color={card.color as any}
-          />
-        </motion.div>
-      ))}
+    <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard
+        title="Today's Bookings"
+        value={todayBookings}
+        icon={<CalendarDays size={22} />}
+        color="blue"
+      />
+
+      <StatCard
+        title="Pending Bookings"
+        value={pendingBookings}
+        icon={<Clock3 size={22} />}
+        color="amber"
+      />
+
+      <StatCard
+        title="Completed"
+        value={completedBookings}
+        icon={<CheckCircle2 size={22} />}
+        color="green"
+      />
+
+      <StatCard
+        title="Total Bookings"
+        value={totalBookings}
+        icon={<ClipboardList size={22} />}
+        color="indigo"
+      />
+
+      <StatCard
+        title="Monthly Revenue"
+        value={`₹${monthlyRevenue.toLocaleString("en-IN")}`}
+        icon={<IndianRupee size={22} />}
+        color="green"
+      />
+
+      <StatCard
+        title="Average Rating"
+        value={averageRating.toFixed(1)}
+        icon={<Star size={22} />}
+        color="amber"
+      />
+
+      <StatCard
+        title="Reviews"
+        value={totalReviews}
+        icon={<Star size={22} />}
+        color="purple"
+      />
+
+      <StatCard
+        title="Profile Completion"
+        value={`${profileCompletion}%`}
+        icon={<CheckCircle2 size={22} />}
+        color="red"
+      />
     </section>
   );
 }

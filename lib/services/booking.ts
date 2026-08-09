@@ -38,7 +38,7 @@ export async function createBooking(data: CreateBookingInput) {
 
       specialRequirements: data.specialRequirements,
 
-      status: BookingStatus.AWAITING_PAYMENT,
+      status: BookingStatus.PENDING,
       paymentStatus: PaymentStatus.PENDING,
     },
 
@@ -102,7 +102,10 @@ export async function updateBookingStatus(
     },
 
     data: {
-      status,
+    status:
+    status === BookingStatus.ACCEPTED
+      ? BookingStatus.AWAITING_PAYMENT
+      : status,
     },
 
     include: {
@@ -190,6 +193,8 @@ export async function getBookingById(id: string) {
       },
 
       customer: true,
+
+      review: true,
     },
   });
 }

@@ -87,12 +87,15 @@ export default async function ArtistDashboardPage() {
 
           <DashboardStats
             totalBookings={stats.totalBookings}
+            todayBookings={stats.todayBookings}
+            pendingBookings={stats.pendingBookings}
             completedBookings={stats.completedBookings}
-            totalEarnings={earnings.totalEarnings}
+            monthlyRevenue={stats.monthlyRevenue}
             averageRating={stats.averageRating}
             totalReviews={stats.totalReviews}
             profileCompletion={stats.profileCompletion}
-          />
+            />
+            
                     {/* Analytics */}
           <section className="grid gap-6 xl:grid-cols-2">
             <BookingsChart data={bookingAnalytics} />

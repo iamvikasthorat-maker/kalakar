@@ -5,6 +5,7 @@ import BookingTimeline from "./BookingTimeline";
 import BookingStatusBadge from "./BookingStatusBadge";
 import PaymentStatusBadge from "../payment/PaymentStatusBadge";
 import BookingActions from "./BookingActions";
+import ReviewForm from "@/components/review/ReviewForm";
 
 interface Props {
   booking: any;
@@ -197,12 +198,8 @@ export default function BookingDetailsPage({
           </button>
         )}
 
-        {booking.status === "COMPLETED" && (
-          <button className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700">
-            Leave Review
-          </button>
-        )}
-      </>
+        
+    </>
     ) : (
       <>
         <Link
@@ -223,7 +220,12 @@ export default function BookingDetailsPage({
 
   </div>
 </div>
-
+{booking.status === "COMPLETED" &&
+          !booking.review && (
+            <ReviewForm
+            bookingId={booking.id}
+          />
+        )}
     </div>
   );
 }

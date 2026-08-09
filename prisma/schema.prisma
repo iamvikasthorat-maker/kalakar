@@ -13,10 +13,22 @@ model User {
   email         String         @unique
   name          String?
   imageUrl      String?
+  phone         String?
+  performanceLikes PerformanceLike[]
+  performanceComments PerformanceComment[]
+  following     ArtistFollow[]
+  savedPerformances SavedPerformance[]
+
   role          UserRole       @default(CUSTOMER)
+
+  // Admin Management
+  isBlocked     Boolean        @default(false)
+  blockedAt     DateTime?
+  blockedReason String?
+
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
-  phone         String?
+
   artist        Artist?
   bookings      Booking[]      @relation("CustomerBookings")
   notifications Notification[]
@@ -60,7 +72,9 @@ model Artist {
   availabilities Availability[]
   bookings       Booking[]
   galleries      Gallery[]
+  performances   Performance[]
   reviews        Review[]
+  followers      ArtistFollow[]
 }
 
 model Gallery {
@@ -152,26 +166,131 @@ model Notification {
 
 model Review {
   id         String   @id @default(cuid())
-
-  bookingId  String   @unique
-
-  artistId   String
-  customerId String
-
   rating     Int
   comment    String?
-
+  artistId   String
+  customerId String
   createdAt  DateTime @default(now())
-
-  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-
-  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
-
-  customer User @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  bookingId  String   @unique
+  artist     Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer   User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@index([artistId])
-
   @@index([customerId])
+}
+
+model Performance {
+  id            String   @id @default(cuid())
+
+  artistId      String
+
+  title         String
+  description   String?
+
+  category      String
+
+  publicId      String   @unique
+
+  videoUrl      String
+  thumbnailUrl  String?
+
+  duration      Float?
+
+  fileSize      Int?
+  format        String?
+  folder        String?
+
+  views         Int      @default(0)
+
+  featured      Boolean  @default(false)
+  isActive      Boolean  @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  likes         PerformanceLike[]
+  comments      PerformanceComment[]
+
+  savedBy       SavedPerformance[]
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@index([artistId])
+  @@index([category])
+  @@index([featured])
+  @@index([createdAt])
+}
+
+model PerformanceLike {
+  id            String   @id @default(cuid())
+
+  performanceId String
+  userId        String
+
+  createdAt     DateTime @default(now())
+
+  performance Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([performanceId, userId])
+
+  @@index([performanceId])
+  @@index([userId])
+}
+
+
+model PerformanceComment {
+  id            String   @id @default(cuid())
+
+  performanceId String
+  userId        String
+
+  comment       String
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  performance Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([performanceId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SavedPerformance {
+  id            String   @id @default(cuid())
+
+  performanceId String
+  userId        String
+
+  createdAt     DateTime @default(now())
+
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([performanceId, userId])
+
+  @@index([performanceId])
+  @@index([userId])
+}
+
+model ArtistFollow {
+  id        String   @id @default(cuid())
+
+  artistId  String
+  userId    String
+
+  createdAt DateTime @default(now())
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([artistId, userId])
+
+  @@index([artistId])
+  @@index([userId])
 }
 
 enum UserRole {
@@ -208,4 +327,5 @@ enum NotificationType {
   BOOKING_REJECTED
   BOOKING_COMPLETED
   GENERAL
+  PAYMENT_RECEIVED
 }

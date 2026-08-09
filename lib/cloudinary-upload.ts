@@ -10,15 +10,14 @@ export interface CloudinaryUploadResponse {
   folder?: string;
 }
 
-export async function uploadToCloudinary(file: File) {
+export async function uploadToCloudinary(
+  file: File,
+  uploadPreset = "kalakar_gallery"
+) {
   const formData = new FormData();
 
   formData.append("file", file);
-
-  formData.append(
-    "upload_preset",
-    "kalakar_gallery"
-  );
+  formData.append("upload_preset", uploadPreset);
 
   const cloudName =
     process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;

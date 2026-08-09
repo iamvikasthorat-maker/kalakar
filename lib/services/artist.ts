@@ -45,7 +45,12 @@ export async function saveArtistProfile(
 /*                         PUBLIC ARTIST PROFILE                              */
 /* -------------------------------------------------------------------------- */
 
-export async function getArtistPublicProfile(artistId: string) {
+export async function getArtistPublicProfile(
+  artistId: string
+) {
+  const currentUser =
+    await syncCurrentUser();
+
   return prisma.artist.findUnique({
     where: {
       id: artistId,
@@ -77,13 +82,35 @@ export async function getArtistPublicProfile(artistId: string) {
             },
           },
         },
+
         orderBy: {
           createdAt: "desc",
+        },
+      },
+
+      followers: currentUser
+        ? {
+            where: {
+              userId: currentUser.id,
+            },
+            select: {
+              id: true,
+            },
+          }
+        : false,
+
+      _count: {
+        select: {
+          followers: true,
         },
       },
     },
   });
 }
+
+/* -------------------------------------------------------------------------- */
+/*                           SIMILAR ARTISTS                                  */
+/* -------------------------------------------------------------------------- */
 
 export async function getSimilarArtists(
   artistId: string,
@@ -117,6 +144,7 @@ export async function getSimilarArtists(
     take: 4,
   });
 }
+
 /* -------------------------------------------------------------------------- */
 /*                    CURRENT AUTHENTICATED ARTIST                            */
 /* -------------------------------------------------------------------------- */

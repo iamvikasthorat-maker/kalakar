@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import Script from "next/script";
+
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
@@ -73,10 +73,7 @@ export default async function PaymentPage({ params }: Props) {
 
         </div>
       </main>
-      <Script
-            src="https://checkout.razorpay.com/v1/checkout.js"
-            strategy="beforeInteractive"/>
-
+      
       <Footer />
     </>
   );

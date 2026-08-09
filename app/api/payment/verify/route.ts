@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { BookingStatus } from "@prisma/client";
+import { PaymentStatus, BookingStatus, NotificationType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { PaymentStatus } from "@prisma/client";
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -58,19 +58,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await prisma.booking.update({
-      where: {
-        id: bookingId,
-      },
-      data: {
-        status: BookingStatus.CONFIRMED,
-        paymentStatus: PaymentStatus.PAID,
-        razorpayOrderId: razorpay_order_id,
-        razorpayPaymentId: razorpay_payment_id,
-        razorpaySignature: razorpay_signature,
-        paidAt: new Date(),
-      },
-    });
+    const booking = await prisma.booking.update({
+  where: {
+    id: bookingId,
+  },
+  data: {
+    status: BookingStatus.CONFIRMED,
+    paymentStatus: PaymentStatus.PAID,
+    razorpayOrderId: razorpay_order_id,
+    razorpayPaymentId: razorpay_payment_id,
+    razorpaySignature: razorpay_signature,
+    paidAt: new Date(),
+  },
+});
+
+await prisma.notification.create({
+  data: {
+    userId: booking.artistId,
+    bookingId: booking.id,
+    type: NotificationType.PAYMENT_RECEIVED,
+    title: "Payment Received",
+    message: `Payment received for "${booking.eventName}". Booking is now confirmed.`,
+  },
+});
 
     return NextResponse.json({
       success: true,

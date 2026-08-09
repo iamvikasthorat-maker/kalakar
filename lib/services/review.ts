@@ -95,6 +95,40 @@ export async function createReview({
     },
   });
 
+  /* ---------------------------------------------------------------------- */
+  /*                    Notify artist about new review                      */
+  /* ---------------------------------------------------------------------- */
+
+  const booking = await prisma.booking.findUnique({
+    where: {
+      id: bookingId,
+    },
+    include: {
+      artist: {
+        include: {
+          user: true,
+        },
+      },
+      customer: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  });
+
+  if (booking) {
+    await prisma.notification.create({
+      data: {
+        userId: booking.artist.userId,
+        bookingId: booking.id,
+        type: "GENERAL",
+        title: "New Review Received",
+        message: `${booking.customer.name ?? "A customer"} left you a ${rating}-star review.`,
+      },
+    });
+  }
+
   return review;
 }
 

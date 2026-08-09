@@ -14,17 +14,18 @@ function getLastSixMonths() {
 
     date.setMonth(today.getMonth() - i);
 
-    const year = date.getFullYear();
-    const month = date.getMonth();
-
     months.push({
-      key: `${year}-${month}`,
+      key: `${date.getFullYear()}-${date.getMonth()}`,
       label: MONTH_FORMATTER.format(date),
     });
   }
 
   return months;
 }
+
+/* -------------------------------------------------------------------------- */
+/*                           DASHBOARD STATISTICS                             */
+/* -------------------------------------------------------------------------- */
 
 export async function getDashboardStats(userId: string) {
   const artist = await prisma.artist.findUnique({
@@ -40,11 +41,13 @@ export async function getDashboardStats(userId: string) {
   if (!artist) {
     return {
       totalBookings: 0,
+      todayBookings: 0,
       pendingBookings: 0,
       completedBookings: 0,
       totalReviews: 0,
       averageRating: 0,
       profileCompletion: 0,
+      monthlyRevenue: 0,
     };
   }
 
@@ -80,8 +83,54 @@ export async function getDashboardStats(userId: string) {
   if (artist.languages) completedFields++;
   if (artist.experience > 0) completedFields++;
 
+  const today = new Date();
+
+  const startOfToday = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const endOfToday = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() + 1
+  );
+
+  const startOfMonth = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    1
+  );
+
+  const [todayBookings, monthlyRevenue] = await Promise.all([
+    prisma.booking.count({
+      where: {
+        artistId: artist.id,
+        eventDate: {
+          gte: startOfToday,
+          lt: endOfToday,
+        },
+      },
+    }),
+
+    prisma.booking.aggregate({
+      where: {
+        artistId: artist.id,
+        paymentStatus: "PAID",
+        paidAt: {
+          gte: startOfMonth,
+        },
+      },
+      _sum: {
+        paymentAmount: true,
+      },
+    }),
+  ]);
+
   return {
     totalBookings,
+    todayBookings,
     pendingBookings,
     completedBookings,
     totalReviews,
@@ -89,9 +138,18 @@ export async function getDashboardStats(userId: string) {
     profileCompletion: Math.round(
       (completedFields / totalFields) * 100
     ),
+    monthlyRevenue:
+      monthlyRevenue._sum.paymentAmount ?? 0,
   };
 }
-export async function getMonthlyBookingAnalytics(userId: string) {
+
+/* -------------------------------------------------------------------------- */
+/*                      MONTHLY BOOKING ANALYTICS                             */
+/* -------------------------------------------------------------------------- */
+
+export async function getMonthlyBookingAnalytics(
+  userId: string
+) {
   const artist = await prisma.artist.findUnique({
     where: {
       userId,
@@ -118,12 +176,10 @@ export async function getMonthlyBookingAnalytics(userId: string) {
 
   const bookingMap = new Map<string, number>();
 
-  // Initialize all last 6 months with 0 bookings
   months.forEach((month) => {
     bookingMap.set(month.key, 0);
   });
 
-  // Count bookings by month
   bookings.forEach((booking) => {
     const date = new Date(booking.eventDate);
 
@@ -137,13 +193,19 @@ export async function getMonthlyBookingAnalytics(userId: string) {
     }
   });
 
-  // Return chart data in chronological order
   return months.map((month) => ({
     month: month.label,
     bookings: bookingMap.get(month.key) ?? 0,
   }));
 }
-export async function getMonthlyEarningsAnalytics(userId: string) {
+
+/* -------------------------------------------------------------------------- */
+/*                     MONTHLY EARNINGS ANALYTICS                             */
+/* -------------------------------------------------------------------------- */
+
+export async function getMonthlyEarningsAnalytics(
+  userId: string
+) {
   const artist = await prisma.artist.findUnique({
     where: {
       userId,
@@ -178,14 +240,13 @@ export async function getMonthlyEarningsAnalytics(userId: string) {
 
   const earningsMap = new Map<string, number>();
 
-  // Initialize all last 6 months with ₹0
   months.forEach((month) => {
     earningsMap.set(month.key, 0);
   });
 
-  // Sum earnings by payment month
   payments.forEach((payment) => {
-    if (!payment.paidAt || payment.paymentAmount == null) return;
+    if (!payment.paidAt || payment.paymentAmount == null)
+      return;
 
     const date = new Date(payment.paidAt);
 
@@ -194,14 +255,16 @@ export async function getMonthlyEarningsAnalytics(userId: string) {
     if (earningsMap.has(key)) {
       earningsMap.set(
         key,
-        (earningsMap.get(key) ?? 0) + payment.paymentAmount
+        (earningsMap.get(key) ?? 0) +
+          payment.paymentAmount
       );
     }
   });
 
-  // Return chart data in chronological order
   return months.map((month) => ({
     month: month.label,
-    earnings: Number((earningsMap.get(month.key) ?? 0).toFixed(2)),
+    earnings: Number(
+      (earningsMap.get(month.key) ?? 0).toFixed(2)
+    ),
   }));
 }
